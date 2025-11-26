@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Design Studio - Ultimate Pro</title>
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #F8F9FB; position: relative; overflow-x: hidden; }
+        
+        /* Premium Borders */
+        body::before, body::after { content: ''; position: fixed; background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%); z-index: 9999; pointer-events: none; }
+        body::before { top: 0; left: 0; right: 0; height: 8px; box-shadow: 0 2px 20px rgba(212, 175, 55, 0.3); }
+        body::after { bottom: 0; left: 0; right: 0; height: 8px; box-shadow: 0 -2px 20px rgba(212, 175, 55, 0.3); }
+        .left-border, .right-border { position: fixed; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, rgba(212, 175, 55, 0.2) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(212, 175, 55, 0.2) 100%); z-index: 9999; pointer-events: none; }
+        .left-border { left: 0; box-shadow: 2px 0 20px rgba(212, 175, 55, 0.3); }
+        .right-border { right: 0; box-shadow: -2px 0 20px rgba(212, 175, 55, 0.3); }
+        
+        /* Corners */
+        .corner { position: fixed; width: 60px; height: 60px; z-index: 10000; pointer-events: none; opacity: 0.6; }
+        .corner-tl { top: 20px; left: 20px; border-top: 3px solid #D4AF37; border-left: 3px solid #D4AF37; }
+        .corner-tr { top: 20px; right: 20px; border-top: 3px solid #D4AF37; border-right: 3px solid #D4AF37; }
+        .corner-bl { bottom: 20px; left: 20px; border-bottom: 3px solid #D4AF37; border-left: 3px solid #D4AF37; }
+        .corner-br { bottom: 20px; right: 20px; border-bottom: 3px solid #D4AF37; border-right: 3px solid #D4AF37; }
+        
+        .playfair { font-family: 'Playfair Display', serif; }
+        .hover-lift { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .hover-lift:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 24px 60px rgba(212, 175, 55, 0.35); }
+        .hover-scale { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .hover-scale:hover { transform: scale(1.06); }
+        .gradient-text { background: linear-gradient(135deg, #D4AF37 0%, #F4D47E 50%, #D4AF37 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradientShift 3s ease infinite; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% center; } 50% { background-position: 100% center; } }
+        .premium-card { background: #FFF; border: 1px solid rgba(212, 175, 55, 0.15); border-radius: 20px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06); position: relative; overflow: hidden; }
+        .premium-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #D4AF37, #F4D47E, #D4AF37); background-size: 200% auto; animation: shimmer 3s linear infinite; }
+        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #D4AF37; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(212, 175, 55, 0.15); }
+        
+        /* NEW ANIMATIONS */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.7); }
+        }
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .float { animation: float 3s ease-in-out infinite; }
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+        .glow { animation: glow 2s ease-in-out infinite; }
+        .bounce { animation: bounce 1.5s ease-in-out infinite; }
+        
+        /* Pilates Background Pattern */
+        .pilates-bg {
+            position: relative;
+            overflow: hidden;
+        }
+        .pilates-bg::before {
+            content: '🧘‍♀️';
+            position: absolute;
+            font-size: 150px;
+            opacity: 0.03;
+            top: -40px;
+            right: -40px;
+            animation: float 5s ease-in-out infinite;
+        }
+        .pilates-bg::after {
+            content: '💪';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.04;
+            bottom: -30px;
+            left: -30px;
+            animation: bounce 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="left-border"></div>
+    <div class="right-border"></div>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        // SUPABASE CONFIGURATION
+        const supabase = window.supabase.createClient(
+            'https://lxfdlsjsdfoprhrqfdwm.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4ZmRsc2pzZGZvcHJocnFmZHdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQxMDUyNTcsImV4cCI6MjA3OTY4MTI1N30.fLqNLWGrvvnbhNVY9IcrMpBk2TLlFE0GjwTOlyrYmqE'
+        );
+
+        const { useState, useEffect, useMemo } = React;
+
+        // Icons
+        const Calendar = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
+        const Clock = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+        const User = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+        const Users = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+        const LogOut = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
+        const Activity = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+        const Flame = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>;
+        const Package = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>;
+        const ChevronLeft = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><polyline points="15 18 9 12 15 6"/></svg>;
+        const X = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+        const Check = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><polyline points="20 6 9 17 4 12"/></svg>;
+        const TrendingUp = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>;
+        const Award = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>;
+        const MessageCircle = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>;
+        const Edit = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
+        const Trash = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>;
+        const Send = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>;
+        const Plus = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+        const AlertTriangle = ({size=24, strokeWidth=2}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>;
+
+        // Helper Functions
+        const getWeekNumber = (date) => {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        };
+
+        const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+        const TIME_SLOTS = ['09:00', '10:30', '12:00', '14:00', '16:00', '18:00', '19:30'];
+
+        // Main App
+        const App = () => {
+            const [page, setPage] = useState('landing');
+            const [currentUser, setCurrentUser] = useState(null);
+
+            const handleLogout = () => {
+                setCurrentUser(null);
+                setPage('landing');
+            };
+
+            return (
+                <div>
+                    {page === 'landing' && <Landing setPage={setPage} />}
+                    {page === 'login' && <Login setPage={setPage} setCurrentUser={setCurrentUser} />}
+                    {page === 'user' && currentUser && <UserDashboard currentUser={currentUser} onLogout={handleLogout} />}
+                    {page === 'admin' && currentUser && <AdminDashboard currentUser={currentUser} onLogout={handleLogout} />}
+                </div>
+            );
+        };
+
+        // Landing & Login Pages (compact - same as before)
+        const Landing = ({ setPage }) => (
+            <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.03) 0%, rgba(255, 255, 255, 1) 100%)' }}>
+                <nav style={{ position: 'fixed', top: '20px', left: '60px', right: '60px', zIndex: 100, padding: '20px 40px', background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(20px)', borderRadius: '20px', boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="playfair gradient-text" style={{ fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>X Design Studio</div>
+                    <button onClick={() => setPage('login')} className="hover-scale" style={{ padding: '14px 32px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '15px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 4px 16px rgba(212, 175, 55, 0.3)' }}>Giriş Yap</button>
+                </nav>
+                <div style={{ padding: '160px 60px 100px', maxWidth: '1400px', margin: '0 auto' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center' }}>
+                        <div className="fade-in">
+                            <h1 className="playfair" style={{ fontSize: '72px', fontWeight: '900', lineHeight: '1.1', marginBottom: '24px', color: '#1A1A1A' }}>Transform Your Body & Mind</h1>
+                            <p style={{ fontSize: '20px', color: '#666', marginBottom: '40px', lineHeight: '1.6' }}>Premium Pilates deneyimi ile güçlenin, esneyip. Reformer, Mat, Barre ve daha fazlası.</p>
+                            <button onClick={() => setPage('login')} className="hover-scale" style={{ padding: '18px 48px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '16px', color: '#FFF', fontSize: '18px', fontWeight: '800', cursor: 'pointer', boxShadow: '0 8px 32px rgba(212, 175, 55, 0.4)' }}>Başlayın →</button>
+                        </div>
+                        <div className="float" style={{ background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(201, 169, 97, 0.05) 100%)', borderRadius: '32px', height: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '80px', border: '2px solid rgba(212, 175, 55, 0.2)' }}>🧘‍♀️</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Login = ({ setPage, setCurrentUser }) => {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleLogin = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const { data: users, error: dbError } = await supabase
+                        .from('users')
+                        .select('*')
+                        .eq('email', email)
+                        .eq('password_hash', password)
+                        .single();
+
+                    if (dbError || !users) {
+                        setError('Hatalı e-posta veya şifre');
+                        setLoading(false);
+                        return;
+                    }
+
+                    setCurrentUser(users);
+                    setPage(users.role === 'admin' ? 'admin' : 'user');
+                } catch (err) {
+                    console.error('Login error:', err);
+                    setError('Giriş yapılırken bir hata oluştu');
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0%, rgba(255, 255, 255, 1) 100%)', padding: '40px' }}>
+                    <div style={{ width: '100%', maxWidth: '480px' }} className="fade-in">
+                        <button onClick={() => setPage('landing')} className="hover-scale" style={{ marginBottom: '32px', padding: '10px 20px', background: 'transparent', border: '1px solid #E5E5E5', borderRadius: '10px', color: '#666', fontSize: '14px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <ChevronLeft size={18} /> Anasayfa
+                        </button>
+                        <div className="glass-card" style={{ padding: '48px', borderRadius: '24px', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.1)' }}>
+                            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                                <div className="playfair gradient-text" style={{ fontSize: '48px', fontWeight: '800', marginBottom: '12px' }}>X Design</div>
+                                <p style={{ fontSize: '16px', color: '#666' }}>Hesabınıza giriş yapın</p>
+                            </div>
+                            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>E-posta</label>
+                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
+                                        style={{ width: '100%', padding: '14px 18px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '15px', outline: 'none', transition: 'border 0.3s' }}
+                                        onFocus={(e) => e.target.style.borderColor = '#D4AF37'}
+                                        onBlur={(e) => e.target.style.borderColor = '#E5E5E5'} />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Şifre</label>
+                                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
+                                        style={{ width: '100%', padding: '14px 18px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '15px', outline: 'none', transition: 'border 0.3s' }}
+                                        onFocus={(e) => e.target.style.borderColor = '#D4AF37'}
+                                        onBlur={(e) => e.target.style.borderColor = '#E5E5E5'} />
+                                </div>
+                                {error && (
+                                    <div style={{ padding: '14px', background: '#FEE', border: '1px solid #FCC', borderRadius: '10px', color: '#C33', fontSize: '14px', textAlign: 'center' }}>
+                                        {error}
+                                    </div>
+                                )}
+                                <button type="submit" disabled={loading} className="hover-scale" style={{ width: '100%', padding: '16px', background: loading ? '#CCC' : 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
+                                    {loading ? <><div className="loading"></div> Giriş yapılıyor...</> : 'Giriş Yap'}
+                                </button>
+                            </form>
+                            <div style={{ marginTop: '32px', padding: '20px', background: '#FFFBF0', borderRadius: '12px', border: '1px solid #FFE9A3' }}>
+                                <div style={{ fontSize: '13px', fontWeight: '700', color: '#666', marginBottom: '12px' }}>🟢 Demo Hesaplar:</div>
+                                <div style={{ fontSize: '13px', color: '#666', marginBottom: '6px' }}>👤 user@example.com / user123</div>
+                                <div style={{ fontSize: '13px', color: '#666' }}>⚙️ admin@xdesign.com / admin123</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // USER DASHBOARD - PRO VERSION WITH ANIMATIONS
+        const UserDashboard = ({ currentUser, onLogout }) => {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [classes, setClasses] = useState([]);
+            const [schedule, setSchedule] = useState([]);
+            const [requests, setRequests] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [showActionModal, setShowActionModal] = useState(false);
+            const [selectedClass, setSelectedClass] = useState(null);
+            const [showRequestModal, setShowRequestModal] = useState(false);
+            const [requestType, setRequestType] = useState('cancel');
+            const [requestNote, setRequestNote] = useState('');
+            const [profileForm, setProfileForm] = useState({ weight: '', height: '', chest: '', waist: '', hip: '' });
+            const [showTotalStats, setShowTotalStats] = useState(false);
+
+            const currentWeek = getWeekNumber(new Date());
+
+            useEffect(() => {
+                loadData();
+            }, []);
+
+            const loadData = async () => {
+                try {
+                    const [classesRes, scheduleRes, requestsRes] = await Promise.all([
+                        supabase.from('classes').select('*'),
+                        supabase.from('schedule').select('*'), // TÜM haftalardaki dersleri yükle
+                        supabase.from('requests').select('*').eq('user_id', currentUser.id)
+                    ]);
+
+                    if (classesRes.data) setClasses(classesRes.data);
+                    if (scheduleRes.data) setSchedule(scheduleRes.data);
+                    if (requestsRes.data) setRequests(requestsRes.data);
+                    setLoading(false);
+                } catch (err) {
+                    console.error('Error loading data:', err);
+                    setLoading(false);
+                }
+            };
+
+            const userSchedule = schedule.filter(s => s.user_ids && s.user_ids.includes(currentUser.id));
+            
+            // Haftalık veriler (bu hafta atanan dersler)
+            const weeklySchedule = schedule.filter(s => s.user_ids && s.user_ids.includes(currentUser.id) && s.week_number === currentWeek);
+            
+            // Toplam veriler (katıldığı tüm dersler)
+            const allAttendedSchedule = schedule.filter(s => s.user_ids && s.user_ids.includes(currentUser.id) && s.attended);
+            
+            // Switch'e göre gösterilecek veriler
+            const displaySchedule = showTotalStats ? allAttendedSchedule : weeklySchedule;
+            
+            const totalClasses = displaySchedule.length;
+            const totalHours = displaySchedule.reduce((sum, s) => {
+                const cls = classes.find(c => c.id === s.class_id);
+                return sum + ((cls?.duration || 0) / 60);
+            }, 0);
+            const totalCalories = displaySchedule.reduce((sum, s) => {
+                const cls = classes.find(c => c.id === s.class_id);
+                return sum + ((cls?.calories_per_hour || 0) * (cls?.duration || 0) / 60);
+            }, 0);
+
+            const classBreakdown = useMemo(() => {
+                const breakdown = {};
+                displaySchedule.forEach(s => {
+                    const cls = classes.find(c => c.id === s.class_id);
+                    if (cls) {
+                        if (!breakdown[cls.name]) {
+                            breakdown[cls.name] = { count: 0, hours: 0, calories: 0, color: cls.color };
+                        }
+                        breakdown[cls.name].count++;
+                        breakdown[cls.name].hours += cls.duration / 60;
+                        breakdown[cls.name].calories += (cls.calories_per_hour * cls.duration / 60);
+                    }
+                });
+                return breakdown;
+            }, [displaySchedule, classes]);
+
+            const handleClassAction = async (action) => {
+                if (!selectedClass) return;
+                
+                if (action === 'attended' || action === 'late') {
+                    try {
+                        const { error } = await supabase
+                            .from('schedule')
+                            .update({ attended: true })
+                            .eq('id', selectedClass.id);
+
+                        if (!error) {
+                            alert(action === 'attended' ? '✅ Katılım kaydedildi!' : '⏱️ Gecikme bildirimi kaydedildi!');
+                            loadData();
+                            setShowActionModal(false);
+                        }
+                    } catch (err) {
+                        console.error('Error updating attendance:', err);
+                    }
+                } else if (action === 'cancel') {
+                    setShowActionModal(false);
+                    setShowRequestModal(true);
+                    setRequestType('cancel');
+                }
+            };
+
+            const handleSendRequest = async () => {
+                if (!selectedClass) return;
+                
+                try {
+                    const { error } = await supabase.from('requests').insert({
+                        user_id: currentUser.id,
+                        schedule_id: selectedClass.id,
+                        type: requestType,
+                        note: requestNote,
+                        status: 'pending'
+                    });
+
+                    if (!error) {
+                        alert('✅ Talebiniz gönderildi!');
+                        setShowRequestModal(false);
+                        setRequestNote('');
+                        loadData();
+                    }
+                } catch (err) {
+                    console.error('Error sending request:', err);
+                    alert('❌ Talep gönderilirken hata oluştu');
+                }
+            };
+
+            const handleSaveProfile = () => {
+                alert('✅ Profil bilgileriniz kaydedildi!');
+                setProfileForm({ weight: '', height: '', chest: '', waist: '', hip: '' });
+            };
+
+            if (loading) {
+                return (
+                    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8F9FB' }}>
+                        <div style={{ textAlign: 'center' }}>
+                            <div className="loading pulse" style={{ margin: '0 auto 16px', width: '40px', height: '40px' }}></div>
+                            <div style={{ fontSize: '16px', color: '#666' }}>Yükleniyor...</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="pilates-bg" style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #F8F9FB 0%, #FFF 100%)' }}>
+                    {/* Header */}
+                    <header style={{ background: '#FFF', borderBottom: '1px solid #E5E5E5', padding: '20px 60px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', position: 'sticky', top: 0, zIndex: 100 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1600px', margin: '0 auto' }}>
+                            <div className="playfair gradient-text" style={{ fontSize: '28px', fontWeight: '800' }}>X Design</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                <div style={{ padding: '10px 20px', background: '#FFFBF0', borderRadius: '12px', border: '1px solid #FFE9A3', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <User size={18} color="#D4AF37" />
+                                    <span style={{ fontSize: '14px', fontWeight: '700', color: '#333' }}>{currentUser.name}</span>
+                                </div>
+                                <button onClick={onLogout} className="hover-scale" style={{ background: 'transparent', border: '1px solid #FFD4D4', borderRadius: '10px', padding: '10px', color: '#E53E3E', cursor: 'pointer' }}>
+                                    <LogOut size={18} />
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div style={{ maxWidth: '1600px', margin: '0 auto', padding: '40px 60px' }}>
+                        {/* Tabs */}
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '40px', borderBottom: '2px solid #E5E5E5' }}>
+                            {[
+                                { id: 'dashboard', label: 'Ana Sayfa', icon: '🏠' },
+                                { id: 'schedule', label: 'Programım', icon: '📅' },
+                                { id: 'profile', label: 'Profil Güncelle', icon: '👤' },
+                                { id: 'progress', label: 'Gelişim Takibi', icon: '📈' }
+                            ].map(tab => (
+                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className="hover-scale"
+                                    style={{ padding: '14px 28px', background: activeTab === tab.id ? '#FFF' : 'transparent', border: 'none', borderBottom: activeTab === tab.id ? '3px solid #D4AF37' : '3px solid transparent', color: activeTab === tab.id ? '#D4AF37' : '#999', fontSize: '15px', fontWeight: activeTab === tab.id ? '800' : '600', cursor: 'pointer', transition: 'all 0.3s', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{ fontSize: '18px' }}>{tab.icon}</span> {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Dashboard Tab */}
+                        {activeTab === 'dashboard' && (
+                            <div className="fade-in">
+                                <div style={{ marginBottom: '32px' }}>
+                                    <h2 style={{ fontSize: '38px', fontWeight: '900', marginBottom: '8px', color: '#1A1A1A' }}>
+                                        Hoş Geldiniz, {currentUser.name.split(' ')[0]} 👋
+                                    </h2>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                        <p style={{ fontSize: '16px', color: '#666' }}>
+                                            {showTotalStats ? 'Toplam performansınız ✨' : `İşte hafta ${currentWeek} için performansınız ✨`}
+                                        </p>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 20px', background: '#FFFBF0', borderRadius: '12px', border: '2px solid #FFE9A3' }}>
+                                            <span style={{ fontSize: '14px', fontWeight: showTotalStats ? '600' : '800', color: showTotalStats ? '#999' : '#D4AF37', transition: 'all 0.3s' }}>Haftalık</span>
+                                            <button onClick={() => setShowTotalStats(!showTotalStats)} className="hover-scale"
+                                                style={{ width: '56px', height: '30px', background: showTotalStats ? '#D4AF37' : '#E5E5E5', borderRadius: '15px', border: 'none', cursor: 'pointer', position: 'relative', transition: 'all 0.3s', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
+                                                <div style={{ width: '24px', height: '24px', background: '#FFF', borderRadius: '50%', position: 'absolute', top: '3px', left: showTotalStats ? '29px' : '3px', transition: 'all 0.3s', boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}></div>
+                                            </button>
+                                            <span style={{ fontSize: '14px', fontWeight: showTotalStats ? '800' : '600', color: showTotalStats ? '#D4AF37' : '#999', transition: 'all 0.3s' }}>Toplam</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* KPI Cards with Pilates Icons */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '48px' }}>
+                                    <div className="hover-lift glow" style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', borderRadius: '24px', padding: '36px', color: '#FFF', boxShadow: '0 8px 32px rgba(212, 175, 55, 0.3)', position: 'relative', overflow: 'hidden' }}>
+                                        <div style={{ position: 'absolute', top: '-20px', right: '-20px', opacity: '0.15', fontSize: '100px' }} className="bounce">💪</div>
+                                        <div style={{ position: 'relative', zIndex: 1 }}>
+                                            <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px' }}>TOPLAM DERS</div>
+                                            <div className="playfair pulse" style={{ fontSize: '56px', fontWeight: '900', letterSpacing: '-2px', marginBottom: '8px' }}>{totalClasses}</div>
+                                            <div style={{ fontSize: '13px', opacity: 0.85 }}>
+                                                {showTotalStats ? 'Katıldığınız tüm dersler' : 'Bu hafta programlanan dersleriniz'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="hover-lift glow" style={{ background: 'linear-gradient(135deg, #C9A961 0%, #B8962D 100%)', borderRadius: '24px', padding: '36px', color: '#FFF', boxShadow: '0 8px 32px rgba(201, 169, 97, 0.3)', position: 'relative', overflow: 'hidden' }}>
+                                        <div style={{ position: 'absolute', top: '-20px', right: '-20px', opacity: '0.15', fontSize: '100px' }} className="float">⏱️</div>
+                                        <div style={{ position: 'relative', zIndex: 1 }}>
+                                            <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px' }}>TOPLAM SAAT</div>
+                                            <div className="playfair pulse" style={{ fontSize: '56px', fontWeight: '900', letterSpacing: '-2px', marginBottom: '8px' }}>{totalHours.toFixed(1)}</div>
+                                            <div style={{ fontSize: '13px', opacity: 0.85 }}>
+                                                {showTotalStats ? 'Toplam antrenman süreniz' : 'saat antrenman'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="hover-lift glow" style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', borderRadius: '24px', padding: '36px', color: '#FFF', boxShadow: '0 8px 32px rgba(212, 175, 55, 0.3)', position: 'relative', overflow: 'hidden' }}>
+                                        <div style={{ position: 'absolute', top: '-20px', right: '-20px', opacity: '0.15', fontSize: '100px' }} className="pulse">🔥</div>
+                                        <div style={{ position: 'relative', zIndex: 1 }}>
+                                            <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.5px' }}>YAKILAN KALORİ</div>
+                                            <div className="playfair pulse" style={{ fontSize: '56px', fontWeight: '900', letterSpacing: '-2px', marginBottom: '8px' }}>{Math.round(totalCalories)}</div>
+                                            <div style={{ fontSize: '13px', opacity: 0.85 }}>
+                                                ≈ {(totalCalories / 7700).toFixed(2)} kg {showTotalStats ? 'toplam kilo kaybı' : 'kilo kaybı'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Weekly Schedule */}
+                                <div className="premium-card" style={{ padding: '40px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                                        <span style={{ fontSize: '40px' }} className="float">🧘‍♀️</span>
+                                        <div>
+                                            <h3 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A', marginBottom: '4px' }}>Bu Haftanın Programı</h3>
+                                            <p style={{ fontSize: '15px', color: '#666' }}>Derslerinize tıklayarak katılım bildirimi yapabilirsiniz 🎯</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
+                                        {DAYS.map(day => {
+                                            const dayClasses = weeklySchedule.filter(s => s.day === day);
+                                            return (
+                                                <div key={day} className="hover-lift" style={{ background: dayClasses.length > 0 ? 'linear-gradient(135deg, #FFFBF0 0%, #FFF 100%)' : '#FAFAFA', border: dayClasses.length > 0 ? '2px solid #D4AF37' : '1px solid #E5E5E5', borderRadius: '20px', padding: '24px', minHeight: '200px', position: 'relative', overflow: 'hidden' }}>
+                                                    {dayClasses.length > 0 && (
+                                                        <div style={{ position: 'absolute', top: '-10px', right: '-10px', fontSize: '60px', opacity: '0.08' }} className="pulse">✨</div>
+                                                    )}
+                                                    <h4 style={{ color: '#D4AF37', fontSize: '13px', fontWeight: '900', marginBottom: '20px', textTransform: 'uppercase', letterSpacing: '1.5px', position: 'relative', zIndex: 1 }}>{day}</h4>
+                                                    {dayClasses.length === 0 ? (
+                                                        <p style={{ fontSize: '14px', color: '#999', fontStyle: 'italic', textAlign: 'center', marginTop: '40px' }}>Ders yok</p>
+                                                    ) : (
+                                                        dayClasses.map(slot => {
+                                                            const cls = classes.find(c => c.id === slot.class_id);
+                                                            return (
+                                                                <div key={slot.id} onClick={() => { setSelectedClass(slot); setShowActionModal(true); }}
+                                                                    className="hover-scale"
+                                                                    style={{ background: `linear-gradient(135deg, ${cls?.color || '#D4AF37'}20 0%, ${cls?.color || '#D4AF37'}10 100%)`, padding: '16px', borderRadius: '14px', marginBottom: '12px', border: `2px solid ${cls?.color || '#D4AF37'}`, cursor: 'pointer', transition: 'all 0.3s', position: 'relative' }}>
+                                                                    <div style={{ fontWeight: '800', fontSize: '15px', color: '#333', marginBottom: '8px' }}>{cls?.name}</div>
+                                                                    <div style={{ fontSize: '13px', color: '#666', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                                                                        <Clock size={13} /> {slot.time}
+                                                                    </div>
+                                                                    {cls?.is_group && <div style={{ padding: '3px 8px', background: '#D4AF37', color: '#FFF', fontSize: '10px', fontWeight: '900', borderRadius: '6px', display: 'inline-block' }}>GRUP</div>}
+                                                                    {slot.attended && <div style={{ marginTop: '8px', padding: '4px 10px', background: '#10B981', color: '#FFF', fontSize: '11px', fontWeight: '800', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Check size={12} /> Katıldı</div>}
+                                                                </div>
+                                                            );
+                                                        })
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Schedule Tab */}
+                        {activeTab === 'schedule' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                                    <span style={{ fontSize: '48px' }} className="pulse">📋</span>
+                                    <div>
+                                        <h2 style={{ fontSize: '32px', fontWeight: '900', color: '#1A1A1A', marginBottom: '4px' }}>Programım ve Taleplerim</h2>
+                                        <p style={{ fontSize: '15px', color: '#666' }}>Derslerinizi yönetin ve talep gönderin</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="premium-card" style={{ padding: '32px', marginBottom: '40px' }}>
+                                    <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '24px', color: '#1A1A1A' }}>📚 Aktif Derslerim</h3>
+                                    {weeklySchedule.length === 0 ? (
+                                        <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+                                            <div style={{ fontSize: '64px', marginBottom: '16px' }}>🤷‍♀️</div>
+                                            <p style={{ fontSize: '16px', color: '#999' }}>Bu hafta için ders bulunmuyor</p>
+                                        </div>
+                                    ) : (
+                                        weeklySchedule.map(slot => {
+                                            const cls = classes.find(c => c.id === slot.class_id);
+                                            return (
+                                                <div key={slot.id} className="hover-lift" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px', background: `linear-gradient(135deg, ${cls?.color || '#D4AF37'}08 0%, #FFF 100%)`, borderRadius: '16px', marginBottom: '16px', border: `2px solid ${cls?.color || '#D4AF37'}30` }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontWeight: '800', fontSize: '18px', color: '#333', marginBottom: '8px' }}>{cls?.name}</div>
+                                                        <div style={{ fontSize: '14px', color: '#666', marginBottom: '6px' }}>📅 {slot.day} - ⏰ {slot.time}</div>
+                                                        {cls?.is_group && <div style={{ marginTop: '8px', padding: '6px 12px', background: '#D4AF37', color: '#FFF', fontSize: '12px', fontWeight: '800', borderRadius: '8px', display: 'inline-block' }}>👥 GRUP DERSİ</div>}
+                                                    </div>
+                                                    <button onClick={() => { setSelectedClass(slot); setShowRequestModal(true); setRequestType('cancel'); }} className="hover-scale"
+                                                        style={{ padding: '12px 28px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '800', cursor: 'pointer' }}>
+                                                        Talep Gönder
+                                                    </button>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+
+                                <div className="premium-card" style={{ padding: '32px' }}>
+                                    <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '24px', color: '#1A1A1A' }}>📬 Taleplerim</h3>
+                                    {requests.length === 0 ? (
+                                        <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+                                            <div style={{ fontSize: '64px', marginBottom: '16px' }}>📭</div>
+                                            <p style={{ fontSize: '16px', color: '#999' }}>Henüz talep göndermediniz</p>
+                                        </div>
+                                    ) : (
+                                        requests.map(req => {
+                                            const slot = schedule.find(s => s.id === req.schedule_id);
+                                            const cls = classes.find(c => c.id === slot?.class_id);
+                                            return (
+                                                <div key={req.id} className="hover-lift" style={{ padding: '20px', background: req.status === 'pending' ? '#FFFBF0' : req.status === 'approved' ? '#D1FAE520' : '#FEE2E220', borderRadius: '14px', marginBottom: '16px', border: `2px solid ${req.status === 'pending' ? '#FFE9A3' : req.status === 'approved' ? '#10B981' : '#EF4444'}` }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', alignItems: 'start' }}>
+                                                        <div style={{ flex: 1 }}>
+                                                            <div style={{ fontWeight: '800', fontSize: '16px', color: '#333', marginBottom: '6px' }}>{cls?.name}</div>
+                                                            <div style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>📅 {slot?.day} - ⏰ {slot?.time}</div>
+                                                            <div style={{ fontSize: '13px', color: '#999' }}>🔖 {req.type === 'cancel' ? 'İptal Talebi' : 'Erteleme Talebi'}</div>
+                                                        </div>
+                                                        <div style={{ padding: '8px 16px', background: req.status === 'pending' ? '#FFA500' : req.status === 'approved' ? '#10B981' : '#EF4444', color: '#FFF', fontSize: '12px', fontWeight: '900', borderRadius: '10px', textTransform: 'uppercase' }}>
+                                                            {req.status === 'pending' ? '⏳ Bekliyor' : req.status === 'approved' ? '✅ Onaylandı' : '❌ Reddedildi'}
+                                                        </div>
+                                                    </div>
+                                                    {req.note && <div style={{ fontSize: '13px', color: '#666', fontStyle: 'italic', marginTop: '12px', padding: '12px', background: 'rgba(255,255,255,0.5)', borderRadius: '8px' }}>💬 {req.note}</div>}
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Profile Tab */}
+                        {activeTab === 'profile' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                                    <span style={{ fontSize: '48px' }} className="pulse">📝</span>
+                                    <div>
+                                        <h2 style={{ fontSize: '32px', fontWeight: '900', color: '#1A1A1A', marginBottom: '4px' }}>Profil Bilgilerimi Güncelle</h2>
+                                        <p style={{ fontSize: '15px', color: '#666' }}>Vücut ölçülerinizi güncelleyin</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="premium-card hover-lift" style={{ padding: '48px', maxWidth: '800px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '28px', marginBottom: '36px' }}>
+                                        {[
+                                            { label: 'Kilo (kg)', icon: '⚖️', key: 'weight', placeholder: '65' },
+                                            { label: 'Boy (cm)', icon: '📏', key: 'height', placeholder: '168' },
+                                            { label: 'Göğüs (cm)', icon: '👕', key: 'chest', placeholder: '88' },
+                                            { label: 'Bel (cm)', icon: '💫', key: 'waist', placeholder: '72' },
+                                            { label: 'Kalça (cm)', icon: '👖', key: 'hip', placeholder: '93' }
+                                        ].map(field => (
+                                            <div key={field.key}>
+                                                <label style={{ display: 'block', marginBottom: '10px', fontSize: '14px', fontWeight: '800', color: '#333', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <span>{field.icon}</span> {field.label}
+                                                </label>
+                                                <input type="number" value={profileForm[field.key]} onChange={(e) => setProfileForm({...profileForm, [field.key]: e.target.value})} placeholder={field.placeholder}
+                                                    style={{ width: '100%', padding: '14px 18px', border: '2px solid #E5E5E5', borderRadius: '14px', fontSize: '15px', outline: 'none', transition: 'all 0.3s', fontWeight: '600' }}
+                                                    onFocus={(e) => {e.target.style.borderColor = '#D4AF37'; e.target.style.transform = 'scale(1.02)';}}
+                                                    onBlur={(e) => {e.target.style.borderColor = '#E5E5E5'; e.target.style.transform = 'scale(1)';}} />
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <button onClick={handleSaveProfile} className="hover-scale glow"
+                                        style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '14px', color: '#FFF', fontSize: '17px', fontWeight: '900', cursor: 'pointer', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                        <Check size={20} /> Kaydet
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Progress Tab */}
+                        {activeTab === 'progress' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                                    <span style={{ fontSize: '48px' }} className="pulse">📊</span>
+                                    <div>
+                                        <h2 style={{ fontSize: '32px', fontWeight: '900', color: '#1A1A1A', marginBottom: '4px' }}>Gelişim Takibi</h2>
+                                        <p style={{ fontSize: '15px', color: '#666' }}>İlerlemenizi izleyin ve hedeflerinize ulaşın</p>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', marginBottom: '40px' }}>
+                                    <div className="premium-card hover-lift" style={{ padding: '32px', textAlign: 'center' }}>
+                                        <div style={{ fontSize: '48px', marginBottom: '16px' }} className="pulse">🏆</div>
+                                        <div style={{ fontSize: '14px', fontWeight: '700', color: '#999', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' }}>Toplam Ders</div>
+                                        <div className="playfair" style={{ fontSize: '42px', fontWeight: '900', color: '#D4AF37' }}>{totalClasses}</div>
+                                    </div>
+
+                                    <div className="premium-card hover-lift" style={{ padding: '32px', textAlign: 'center' }}>
+                                        <div style={{ fontSize: '48px', marginBottom: '16px' }} className="pulse">🔥</div>
+                                        <div style={{ fontSize: '14px', fontWeight: '700', color: '#999', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' }}>Haftalık Kalori</div>
+                                        <div className="playfair" style={{ fontSize: '42px', fontWeight: '900', color: '#C9A961' }}>{Math.round(totalCalories)}</div>
+                                        <div style={{ fontSize: '13px', color: '#666', marginTop: '8px' }}>≈ {(totalCalories / 7700).toFixed(2)} kg</div>
+                                    </div>
+
+                                    <div className="premium-card hover-lift" style={{ padding: '32px', textAlign: 'center' }}>
+                                        <div style={{ fontSize: '48px', marginBottom: '16px' }} className="pulse">⏱️</div>
+                                        <div style={{ fontSize: '14px', fontWeight: '700', color: '#999', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' }}>Aktif Saat</div>
+                                        <div className="playfair" style={{ fontSize: '42px', fontWeight: '900', color: '#B8962D' }}>{totalHours.toFixed(1)}</div>
+                                    </div>
+                                </div>
+
+                                <div className="premium-card" style={{ padding: '40px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', marginBottom: '28px', color: '#1A1A1A', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <span>📚</span> Ders Dağılımı
+                                    </h3>
+                                    {Object.keys(classBreakdown).length === 0 ? (
+                                        <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+                                            <div style={{ fontSize: '64px', marginBottom: '16px' }}>📊</div>
+                                            <p style={{ fontSize: '16px', color: '#999' }}>Henüz ders verisi bulunmuyor</p>
+                                        </div>
+                                    ) : (
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                            {Object.entries(classBreakdown).map(([className, data]) => (
+                                                <div key={className} className="hover-lift" style={{ padding: '28px', background: `linear-gradient(135deg, ${data.color}15 0%, ${data.color}08 100%)`, borderRadius: '20px', border: `3px solid ${data.color}40` }}>
+                                                    <div style={{ fontWeight: '900', fontSize: '20px', color: '#333', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                        <span>🧘‍♀️</span> {className}
+                                                    </div>
+                                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
+                                                        <div style={{ textAlign: 'center', padding: '16px', background: 'rgba(255,255,255,0.7)', borderRadius: '12px' }}>
+                                                            <div style={{ fontSize: '12px', color: '#999', marginBottom: '6px', fontWeight: '700' }}>DERS SAYISI</div>
+                                                            <div style={{ fontSize: '32px', fontWeight: '900', color: data.color }}>{data.count}</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'center', padding: '16px', background: 'rgba(255,255,255,0.7)', borderRadius: '12px' }}>
+                                                            <div style={{ fontSize: '12px', color: '#999', marginBottom: '6px', fontWeight: '700' }}>TOPLAM SAAT</div>
+                                                            <div style={{ fontSize: '32px', fontWeight: '900', color: data.color }}>{data.hours.toFixed(1)}</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'center', padding: '16px', background: 'rgba(255,255,255,0.7)', borderRadius: '12px' }}>
+                                                            <div style={{ fontSize: '12px', color: '#999', marginBottom: '6px', fontWeight: '700' }}>KALORİ</div>
+                                                            <div style={{ fontSize: '32px', fontWeight: '900', color: data.color }}>{Math.round(data.calories)}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Action Modal */}
+                    {showActionModal && selectedClass && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowActionModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '28px', padding: '44px', maxWidth: '500px', width: '100%', boxShadow: '0 24px 80px rgba(0, 0, 0, 0.4)' }}>
+                                <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+                                    <div style={{ fontSize: '64px', marginBottom: '16px' }}>🎯</div>
+                                    <h3 style={{ fontSize: '26px', fontWeight: '900', color: '#1A1A1A', marginBottom: '8px' }}>Ders İşlemi</h3>
+                                    <p style={{ fontSize: '14px', color: '#666' }}>Lütfen bir seçenek seçin</p>
+                                </div>
+
+                                <div style={{ background: '#FFFBF0', padding: '20px', borderRadius: '16px', marginBottom: '28px', border: '2px solid #FFE9A3' }}>
+                                    <div style={{ fontWeight: '800', fontSize: '17px', marginBottom: '8px' }}>{classes.find(c => c.id === selectedClass.class_id)?.name}</div>
+                                    <div style={{ fontSize: '14px', color: '#666' }}>📅 {selectedClass.day} - ⏰ {selectedClass.time}</div>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                    <button onClick={() => handleClassAction('attended')} className="hover-scale"
+                                        style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', border: 'none', borderRadius: '14px', color: '#FFF', fontSize: '16px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                        <Check size={20} /> Katıldım
+                                    </button>
+                                    
+                                    <button onClick={() => handleClassAction('late')} className="hover-scale"
+                                        style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', border: 'none', borderRadius: '14px', color: '#FFF', fontSize: '16px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                        <Clock size={20} /> Gecikeceğim
+                                    </button>
+                                    
+                                    <button onClick={() => handleClassAction('cancel')} className="hover-scale"
+                                        style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)', border: 'none', borderRadius: '14px', color: '#FFF', fontSize: '16px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                        <AlertTriangle size={20} /> İptal Talebi Gönder
+                                    </button>
+                                    
+                                    <button onClick={() => setShowActionModal(false)} className="hover-scale"
+                                        style={{ width: '100%', padding: '18px', background: 'transparent', border: '2px solid #E5E5E5', borderRadius: '14px', color: '#666', fontSize: '16px', fontWeight: '900', cursor: 'pointer' }}>
+                                        Vazgeç
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Request Modal */}
+                    {showRequestModal && selectedClass && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowRequestModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '28px', padding: '44px', maxWidth: '540px', width: '100%', boxShadow: '0 24px 80px rgba(0, 0, 0, 0.4)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '28px' }}>
+                                    <h3 style={{ fontSize: '26px', fontWeight: '900', color: '#1A1A1A' }}>Talep Gönder</h3>
+                                    <button onClick={() => setShowRequestModal(false)} className="hover-scale" style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={28} /></button>
+                                </div>
+
+                                <div style={{ background: '#FFFBF0', padding: '24px', borderRadius: '16px', marginBottom: '28px', border: '2px solid #FFE9A3' }}>
+                                    <div style={{ fontWeight: '800', fontSize: '18px', marginBottom: '10px' }}>{classes.find(c => c.id === selectedClass.class_id)?.name}</div>
+                                    <div style={{ fontSize: '15px', color: '#666' }}>📅 Hafta {selectedClass.week_number} - {selectedClass.day} - ⏰ {selectedClass.time}</div>
+                                </div>
+
+                                <div style={{ marginBottom: '24px' }}>
+                                    <label style={{ display: 'block', marginBottom: '14px', fontSize: '14px', fontWeight: '800', color: '#333' }}>Talep Türü</label>
+                                    <div style={{ display: 'flex', gap: '14px' }}>
+                                        <button onClick={() => setRequestType('cancel')} style={{ flex: 1, padding: '16px', background: requestType === 'cancel' ? 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)' : '#F5F5F5', border: 'none', borderRadius: '14px', color: requestType === 'cancel' ? '#FFF' : '#666', fontSize: '15px', fontWeight: '900', cursor: 'pointer', transition: 'all 0.3s' }}>❌ İptal</button>
+                                        <button onClick={() => setRequestType('reschedule')} style={{ flex: 1, padding: '16px', background: requestType === 'reschedule' ? 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)' : '#F5F5F5', border: 'none', borderRadius: '14px', color: requestType === 'reschedule' ? '#FFF' : '#666', fontSize: '15px', fontWeight: '900', cursor: 'pointer', transition: 'all 0.3s' }}>📅 Erteleme</button>
+                                    </div>
+                                </div>
+
+                                <div style={{ marginBottom: '28px' }}>
+                                    <label style={{ display: 'block', marginBottom: '10px', fontSize: '14px', fontWeight: '800', color: '#333' }}>Not (Opsiyonel)</label>
+                                    <textarea value={requestNote} onChange={(e) => setRequestNote(e.target.value)} placeholder="Talebinizle ilgili not ekleyin..." style={{ width: '100%', minHeight: '120px', padding: '16px', border: '2px solid #E5E5E5', borderRadius: '14px', fontSize: '14px', resize: 'vertical', outline: 'none', fontFamily: 'Inter, sans-serif', transition: 'all 0.3s' }}
+                                        onFocus={(e) => e.target.style.borderColor = '#D4AF37'}
+                                        onBlur={(e) => e.target.style.borderColor = '#E5E5E5'} />
+                                </div>
+
+                                <button onClick={handleSendRequest} className="hover-scale glow" style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '14px', color: '#FFF', fontSize: '17px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                    <Send size={20} /> Talebi Gönder
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        
+
+        const AdminDashboard = ({ currentUser, onLogout }) => {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [users, setUsers] = useState([]);
+            const [classes, setClasses] = useState([]);
+            const [schedule, setSchedule] = useState([]);
+            const [equipment, setEquipment] = useState([]);
+            const [requests, setRequests] = useState([]);
+            const [loading, setLoading] = useState(true);
+            
+            // State for modals and forms
+            const [showKPIDetail, setShowKPIDetail] = useState(null);
+            const [showUserModal, setShowUserModal] = useState(false);
+            const [showClassModal, setShowClassModal] = useState(false);
+            const [showEquipmentModal, setShowEquipmentModal] = useState(false);
+            const [showMessageModal, setShowMessageModal] = useState(false);
+            const [showScheduleModal, setShowScheduleModal] = useState(false);
+            
+            // Forms
+            const [userForm, setUserForm] = useState({ name: '', email: '', password: '', role: 'user' });
+            const [classForm, setClassForm] = useState({ id: null, name: '', duration: '', calories_per_hour: '', color: '#D4AF37', is_group: false, max_participants: '' });
+            const [equipmentForm, setEquipmentForm] = useState({ id: null, name: '', quantity: '', status: 'active' });
+            const [messageForm, setMessageForm] = useState({ user_id: '', message: '' });
+            const [scheduleForm, setScheduleForm] = useState({ week_number: getWeekNumber(new Date()), day: 'Pazartesi', time: '09:00', class_id: '', user_id: '' });
+            
+            // Filters
+            const [attendanceUserId, setAttendanceUserId] = useState('');
+            const [attendanceWeek, setAttendanceWeek] = useState(getWeekNumber(new Date()));
+            const [viewWeek, setViewWeek] = useState(getWeekNumber(new Date()));
+
+            const currentWeek = getWeekNumber(new Date());
+
+            useEffect(() => {
+                loadData();
+            }, []);
+
+            const loadData = async () => {
+                try {
+                    const [usersRes, classesRes, scheduleRes, equipmentRes, requestsRes] = await Promise.all([
+                        supabase.from('users').select('*'),
+                        supabase.from('classes').select('*'),
+                        supabase.from('schedule').select('*'),
+                        supabase.from('equipment').select('*'),
+                        supabase.from('requests').select('*')
+                    ]);
+
+                    if (usersRes.data) setUsers(usersRes.data);
+                    if (classesRes.data) setClasses(classesRes.data);
+                    if (scheduleRes.data) setSchedule(scheduleRes.data);
+                    if (equipmentRes.data) setEquipment(equipmentRes.data);
+                    if (requestsRes.data) setRequests(requestsRes.data);
+                    
+                    setLoading(false);
+                } catch (err) {
+                    console.error('Error loading data:', err);
+                    setLoading(false);
+                }
+            };
+
+            // User Management
+            const handleAddUser = async () => {
+                if (!userForm.name || !userForm.email || !userForm.password) {
+                    alert('Tüm alanları doldurun');
+                    return;
+                }
+
+                try {
+                    const { data, error } = await supabase.from('users').insert([{
+                        name: userForm.name,
+                        email: userForm.email,
+                        password_hash: userForm.password,
+                        role: userForm.role,
+                        member_since: new Date().toISOString()
+                    }]).select();
+
+                    if (!error && data) {
+                        setUsers([...users, data[0]]);
+                        setUserForm({ name: '', email: '', password: '', role: 'user' });
+                        setShowUserModal(false);
+                        alert('Kullanıcı eklendi!');
+                    }
+                } catch (err) {
+                    console.error('Error adding user:', err);
+                    alert('Kullanıcı eklenirken hata oluştu');
+                }
+            };
+
+            // Class Management
+            const handleSaveClass = async () => {
+                if (!classForm.name || !classForm.duration || !classForm.calories_per_hour) {
+                    alert('Tüm alanları doldurun');
+                    return;
+                }
+
+                try {
+                    if (classForm.id) {
+                        // Update
+                        const { error } = await supabase.from('classes').update({
+                            name: classForm.name,
+                            duration: parseInt(classForm.duration),
+                            calories_per_hour: parseInt(classForm.calories_per_hour),
+                            color: classForm.color,
+                            is_group: classForm.is_group,
+                            max_participants: classForm.is_group ? parseInt(classForm.max_participants) : null
+                        }).eq('id', classForm.id);
+
+                        if (!error) {
+                            setClasses(classes.map(c => c.id === classForm.id ? { ...c, ...classForm, duration: parseInt(classForm.duration), calories_per_hour: parseInt(classForm.calories_per_hour) } : c));
+                            alert('Ders güncellendi!');
+                        }
+                    } else {
+                        // Insert
+                        const { data, error } = await supabase.from('classes').insert([{
+                            name: classForm.name,
+                            duration: parseInt(classForm.duration),
+                            calories_per_hour: parseInt(classForm.calories_per_hour),
+                            color: classForm.color,
+                            is_group: classForm.is_group,
+                            max_participants: classForm.is_group ? parseInt(classForm.max_participants) : null
+                        }]).select();
+
+                        if (!error && data) {
+                            setClasses([...classes, data[0]]);
+                            alert('Ders eklendi!');
+                        }
+                    }
+
+                    setClassForm({ id: null, name: '', duration: '', calories_per_hour: '', color: '#D4AF37', is_group: false, max_participants: '' });
+                    setShowClassModal(false);
+                } catch (err) {
+                    console.error('Error saving class:', err);
+                    alert('Ders kaydedilirken hata oluştu');
+                }
+            };
+
+            // Equipment Management
+            const handleSaveEquipment = async () => {
+                if (!equipmentForm.name || !equipmentForm.quantity) {
+                    alert('Tüm alanları doldurun');
+                    return;
+                }
+
+                try {
+                    if (equipmentForm.id) {
+                        // Update
+                        const { error } = await supabase.from('equipment').update({
+                            name: equipmentForm.name,
+                            quantity: parseInt(equipmentForm.quantity),
+                            status: equipmentForm.status
+                        }).eq('id', equipmentForm.id);
+
+                        if (!error) {
+                            setEquipment(equipment.map(e => e.id === equipmentForm.id ? { ...e, ...equipmentForm, quantity: parseInt(equipmentForm.quantity) } : e));
+                            alert('Ekipman güncellendi!');
+                        }
+                    } else {
+                        // Insert
+                        const { data, error } = await supabase.from('equipment').insert([{
+                            name: equipmentForm.name,
+                            quantity: parseInt(equipmentForm.quantity),
+                            status: equipmentForm.status
+                        }]).select();
+
+                        if (!error && data) {
+                            setEquipment([...equipment, data[0]]);
+                            alert('Ekipman eklendi!');
+                        }
+                    }
+
+                    setEquipmentForm({ id: null, name: '', quantity: '', status: 'active' });
+                    setShowEquipmentModal(false);
+                } catch (err) {
+                    console.error('Error saving equipment:', err);
+                    alert('Ekipman kaydedilirken hata oluştu');
+                }
+            };
+
+            const handleDeleteEquipment = async (id) => {
+                if (!confirm('Bu ekipmanı silmek istediğinizden emin misiniz?')) return;
+
+                try {
+                    const { error } = await supabase.from('equipment').delete().eq('id', id);
+                    if (!error) {
+                        setEquipment(equipment.filter(e => e.id !== id));
+                        alert('Ekipman silindi!');
+                    }
+                } catch (err) {
+                    console.error('Error deleting equipment:', err);
+                }
+            };
+
+            // Schedule Management
+            const handleAddSchedule = async () => {
+                if (!scheduleForm.class_id || !scheduleForm.user_id) {
+                    alert('Ders ve kullanıcı seçin');
+                    return;
+                }
+
+                try {
+                    const scheduleId = `w${scheduleForm.week_number}-${scheduleForm.day}-${scheduleForm.time}`;
+                    
+                    // Check if schedule exists
+                    const existing = schedule.find(s => s.id === scheduleId);
+                    
+                    if (existing) {
+                        // Add user to existing schedule
+                        const newUserIds = existing.user_ids ? [...existing.user_ids, scheduleForm.user_id] : [scheduleForm.user_id];
+                        const { error } = await supabase.from('schedule').update({ user_ids: newUserIds }).eq('id', scheduleId);
+                        
+                        if (!error) {
+                            setSchedule(schedule.map(s => s.id === scheduleId ? { ...s, user_ids: newUserIds } : s));
+                            alert('Ders atandı!');
+                        }
+                    } else {
+                        // Create new schedule
+                        const { data, error } = await supabase.from('schedule').insert([{
+                            id: scheduleId,
+                            week_number: parseInt(scheduleForm.week_number),
+                            day: scheduleForm.day,
+                            time: scheduleForm.time,
+                            class_id: parseInt(scheduleForm.class_id),
+                            user_ids: [scheduleForm.user_id],
+                            attended: false
+                        }]).select();
+
+                        if (!error && data) {
+                            setSchedule([...schedule, data[0]]);
+                            alert('Ders oluşturuldu ve atandı!');
+                        }
+                    }
+
+                    setScheduleForm({ week_number: currentWeek, day: 'Pazartesi', time: '09:00', class_id: '', user_id: '' });
+                    setShowScheduleModal(false);
+                } catch (err) {
+                    console.error('Error adding schedule:', err);
+                    alert('Ders eklenirken hata oluştu');
+                }
+            };
+
+            // Attendance
+            const toggleAttendance = async (scheduleId) => {
+                const item = schedule.find(s => s.id === scheduleId);
+                const newAttendedStatus = !item.attended;
+                
+                try {
+                    const { error } = await supabase.from('schedule').update({ attended: newAttendedStatus }).eq('id', scheduleId);
+                    if (!error) {
+                        setSchedule(schedule.map(s => s.id === scheduleId ? { ...s, attended: newAttendedStatus } : s));
+                    }
+                } catch (err) {
+                    console.error('Error updating attendance:', err);
+                }
+            };
+
+            // Requests
+            const handleApproveRequest = async (reqId) => {
+                try {
+                    const { error } = await supabase.from('requests').update({ status: 'approved' }).eq('id', reqId);
+                    if (!error) {
+                        setRequests(requests.map(r => r.id === reqId ? { ...r, status: 'approved' } : r));
+                        alert('Talep onaylandı!');
+                    }
+                } catch (err) {
+                    console.error('Error approving request:', err);
+                }
+            };
+
+            const handleRejectRequest = async (reqId) => {
+                try {
+                    const { error } = await supabase.from('requests').update({ status: 'rejected' }).eq('id', reqId);
+                    if (!error) {
+                        setRequests(requests.map(r => r.id === reqId ? { ...r, status: 'rejected' } : r));
+                        alert('Talep reddedildi!');
+                    }
+                } catch (err) {
+                    console.error('Error rejecting request:', err);
+                }
+            };
+
+            // Messages
+            const handleSendMessage = () => {
+                if (!messageForm.user_id || !messageForm.message) {
+                    alert('Kullanıcı ve mesaj giriniz');
+                    return;
+                }
+
+                // In a real app, you'd save this to a messages table
+                alert(`Mesaj gönderildi: ${messageForm.message}\nKullanıcı: ${users.find(u => u.id === messageForm.user_id)?.name}`);
+                setMessageForm({ user_id: '', message: '' });
+                setShowMessageModal(false);
+            };
+
+            const regularUsers = users.filter(u => u.role === 'user');
+            const pendingRequests = requests.filter(r => r.status === 'pending');
+
+            // KPI calculations
+            const totalScheduled = schedule.length;
+            const totalAttended = schedule.filter(s => s.attended).length;
+            const attendanceRate = totalScheduled > 0 ? ((totalAttended / totalScheduled) * 100).toFixed(1) : 0;
+
+            // Filtered attendance schedule
+            const attendanceSchedule = schedule.filter(s => {
+                const weekMatch = s.week_number === parseInt(attendanceWeek);
+                const userMatch = !attendanceUserId || (s.user_ids && s.user_ids.includes(attendanceUserId));
+                return weekMatch && userMatch && s.user_ids && s.user_ids.length > 0;
+            });
+
+            if (loading) {
+                return (
+                    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8F9FB' }}>
+                        <div style={{ textAlign: 'center' }}>
+                            <div className="loading" style={{ margin: '0 auto 16px', width: '40px', height: '40px' }}></div>
+                            <div style={{ fontSize: '16px', color: '#666' }}>Yükleniyor...</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div style={{ minHeight: '100vh', background: '#F8F9FB' }}>
+                    {/* Header */}
+                    <header style={{ background: '#FFF', borderBottom: '1px solid #E5E5E5', padding: '20px 60px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1800px', margin: '0 auto' }}>
+                            <div>
+                                <div className="playfair gradient-text" style={{ fontSize: '28px', fontWeight: '800' }}>X Design Studio</div>
+                                <p style={{ fontSize: '13px', color: '#999', marginTop: '4px' }}>Admin Paneli</p>
+                            </div>
+                            <button onClick={onLogout} className="hover-scale" style={{ background: 'transparent', border: '1px solid #FFD4D4', borderRadius: '10px', padding: '10px', color: '#E53E3E', cursor: 'pointer' }}>
+                                <LogOut size={18} />
+                            </button>
+                        </div>
+                    </header>
+
+                    <div style={{ maxWidth: '1800px', margin: '0 auto', padding: '40px 60px' }}>
+                        {/* Tabs */}
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '40px', borderBottom: '2px solid #E5E5E5', flexWrap: 'wrap' }}>
+                            {[
+                                { id: 'overview', label: 'Genel Bakış', icon: <Activity size={18} /> },
+                                { id: 'users', label: 'Kullanıcılar', icon: <Users size={18} /> },
+                                { id: 'classes', label: 'Dersler', icon: <Award size={18} /> },
+                                { id: 'schedule', label: 'Program', icon: <Calendar size={18} /> },
+                                { id: 'attendance', label: 'Katılım', icon: <Check size={18} /> },
+                                { id: 'equipment', label: 'Ekipman', icon: <Package size={18} /> },
+                                { id: 'requests', label: `Talepler (${pendingRequests.length})`, icon: <MessageCircle size={18} /> },
+                                { id: 'messages', label: 'Mesajlar', icon: <Send size={18} /> }
+                            ].map(tab => (
+                                <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: '14px 20px', background: activeTab === tab.id ? '#FFF' : 'transparent', border: 'none', borderBottom: activeTab === tab.id ? '3px solid #D4AF37' : '3px solid transparent', color: activeTab === tab.id ? '#D4AF37' : '#999', fontSize: '14px', fontWeight: activeTab === tab.id ? '800' : '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', transition: 'all 0.3s' }}>
+                                    {tab.icon} {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Overview Tab */}
+                        {activeTab === 'overview' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontSize: '32px', fontWeight: '900', marginBottom: '32px', color: '#1A1A1A' }}>Genel Bakış</h2>
+                                
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
+                                    <div onClick={() => setShowKPIDetail('users')} className="hover-lift" style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', borderRadius: '20px', padding: '32px', color: '#FFF', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.25)', cursor: 'pointer' }}>
+                                        <Users size={32} strokeWidth={2.5} style={{ marginBottom: '16px' }} />
+                                        <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '8px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>Toplam Üye</div>
+                                        <div className="playfair" style={{ fontSize: '48px', fontWeight: '900', letterSpacing: '-2px' }}>{regularUsers.length}</div>
+                                        <div style={{ fontSize: '13px', opacity: 0.8, marginTop: '8px' }}>Detay için tıklayın →</div>
+                                    </div>
+
+                                    <div onClick={() => setShowKPIDetail('classes')} className="hover-lift" style={{ background: 'linear-gradient(135deg, #C9A961 0%, #B8962D 100%)', borderRadius: '20px', padding: '32px', color: '#FFF', boxShadow: '0 8px 24px rgba(201, 169, 97, 0.25)', cursor: 'pointer' }}>
+                                        <Activity size={32} strokeWidth={2.5} style={{ marginBottom: '16px' }} />
+                                        <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '8px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>Toplam Ders Tipi</div>
+                                        <div className="playfair" style={{ fontSize: '48px', fontWeight: '900', letterSpacing: '-2px' }}>{classes.length}</div>
+                                        <div style={{ fontSize: '13px', opacity: 0.8, marginTop: '8px' }}>Detay için tıklayın →</div>
+                                    </div>
+
+                                    <div onClick={() => setShowKPIDetail('equipment')} className="hover-lift" style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', borderRadius: '20px', padding: '32px', color: '#FFF', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.25)', cursor: 'pointer' }}>
+                                        <Package size={32} strokeWidth={2.5} style={{ marginBottom: '16px' }} />
+                                        <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '8px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>Toplam Ekipman</div>
+                                        <div className="playfair" style={{ fontSize: '48px', fontWeight: '900', letterSpacing: '-2px' }}>{equipment.reduce((sum, e) => sum + e.quantity, 0)}</div>
+                                        <div style={{ fontSize: '13px', opacity: 0.8, marginTop: '8px' }}>Detay için tıklayın →</div>
+                                    </div>
+
+                                    <div onClick={() => setShowKPIDetail('attendance')} className="hover-lift" style={{ background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', borderRadius: '20px', padding: '32px', color: '#FFF', boxShadow: '0 8px 24px rgba(16, 185, 129, 0.25)', cursor: 'pointer' }}>
+                                        <Check size={32} strokeWidth={2.5} style={{ marginBottom: '16px' }} />
+                                        <div style={{ fontSize: '14px', opacity: 0.9, marginBottom: '8px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>Katılım Oranı</div>
+                                        <div className="playfair" style={{ fontSize: '48px', fontWeight: '900', letterSpacing: '-2px' }}>%{attendanceRate}</div>
+                                        <div style={{ fontSize: '13px', opacity: 0.8, marginTop: '8px' }}>{totalAttended}/{totalScheduled} ders</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Users Tab */}
+                        {activeTab === 'users' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                    <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A' }}>Kullanıcı Yönetimi</h2>
+                                    <button onClick={() => setShowUserModal(true)} className="hover-scale" style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Plus size={18} /> Yeni Kullanıcı
+                                    </button>
+                                </div>
+                                
+                                <div className="premium-card" style={{ padding: '32px' }}>
+                                    {regularUsers.map(user => (
+                                        <div key={user.id} style={{ padding: '20px', background: '#FAFAFA', borderRadius: '12px', marginBottom: '16px', border: '1px solid #F0F0F0' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <div>
+                                                    <div style={{ fontWeight: '700', fontSize: '16px', color: '#333', marginBottom: '6px' }}>{user.name}</div>
+                                                    <div style={{ fontSize: '14px', color: '#666' }}>{user.email}</div>
+                                                    <div style={{ fontSize: '13px', color: '#999', marginTop: '4px' }}>Üyelik: {new Date(user.member_since).toLocaleDateString('tr-TR')}</div>
+                                                </div>
+                                                <div style={{ padding: '8px 16px', background: '#D1FAE520', border: '1px solid #10B981', borderRadius: '8px', color: '#10B981', fontSize: '13px', fontWeight: '700' }}>Aktif</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Classes Tab */}
+                        {activeTab === 'classes' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                    <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A' }}>Ders Yönetimi</h2>
+                                    <button onClick={() => { setClassForm({ id: null, name: '', duration: '', calories_per_hour: '', color: '#D4AF37', is_group: false, max_participants: '' }); setShowClassModal(true); }} className="hover-scale" style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Plus size={18} /> Yeni Ders
+                                    </button>
+                                </div>
+                                
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '20px' }}>
+                                    {classes.map(cls => (
+                                        <div key={cls.id} className="premium-card hover-lift" style={{ padding: '24px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '16px' }}>
+                                                <div>
+                                                    <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#1A1A1A', marginBottom: '8px' }}>{cls.name}</h3>
+                                                    {cls.is_group && <div style={{ padding: '4px 10px', background: '#D4AF37', color: '#FFF', fontSize: '11px', fontWeight: '800', borderRadius: '6px', display: 'inline-block', marginBottom: '8px' }}>GRUP DERSİ (max {cls.max_participants})</div>}
+                                                </div>
+                                                <button onClick={() => { setClassForm(cls); setShowClassModal(true); }} className="hover-scale" style={{ padding: '8px', background: '#FAFAFA', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>
+                                                    <Edit size={18} color="#D4AF37" />
+                                                </button>
+                                            </div>
+                                            
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', padding: '16px', background: `linear-gradient(135deg, ${cls.color}15 0%, ${cls.color}08 100%)`, borderRadius: '12px', border: `1px solid ${cls.color}30` }}>
+                                                <div>
+                                                    <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px' }}>Süre</div>
+                                                    <div style={{ fontSize: '18px', fontWeight: '800', color: cls.color }}>{cls.duration} dk</div>
+                                                </div>
+                                                <div>
+                                                    <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px' }}>Kalori/Saat</div>
+                                                    <div style={{ fontSize: '18px', fontWeight: '800', color: cls.color }}>{cls.calories_per_hour} kcal</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Schedule Tab */}
+                        {activeTab === 'schedule' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                    <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A' }}>Program Yönetimi</h2>
+                                    <button onClick={() => setShowScheduleModal(true)} className="hover-scale" style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Plus size={18} /> Ders Ekle
+                                    </button>
+                                </div>
+
+                                <div className="premium-card" style={{ padding: '32px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                        <label style={{ fontSize: '14px', fontWeight: '700', color: '#333' }}>Hafta Seç:</label>
+                                        <input type="number" value={viewWeek} onChange={(e) => setViewWeek(parseInt(e.target.value))} min="1" max="53"
+                                            style={{ width: '120px', padding: '10px 16px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '15px', fontWeight: '700', outline: 'none', textAlign: 'center' }} />
+                                        <button onClick={() => setViewWeek(currentWeek)} className="hover-scale"
+                                            style={{ padding: '10px 20px', background: '#F5F5F5', border: '1px solid #E5E5E5', borderRadius: '10px', color: '#666', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+                                            Bu Hafta
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="premium-card" style={{ padding: '32px' }}>
+                                    <h3 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '20px', color: '#1A1A1A' }}>Hafta {viewWeek} Programı</h3>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px' }}>
+                                        {DAYS.map(day => {
+                                            const daySlots = schedule.filter(s => s.day === day && s.week_number === viewWeek);
+                                            return (
+                                                <div key={day} style={{ background: '#FAFAFA', border: '1px solid #E5E5E5', borderRadius: '16px', padding: '20px', minHeight: '200px' }}>
+                                                    <h4 style={{ color: '#D4AF37', fontSize: '13px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '1px' }}>{day}</h4>
+                                                    {daySlots.length === 0 ? (
+                                                        <p style={{ fontSize: '13px', color: '#999', fontStyle: 'italic' }}>Ders yok</p>
+                                                    ) : (
+                                                        daySlots.map(slot => {
+                                                            const cls = classes.find(c => c.id === slot.class_id);
+                                                            const assignedUsers = slot.user_ids?.map(uid => users.find(u => u.id === uid)) || [];
+                                                            
+                                                            return (
+                                                                <div key={slot.id} style={{ background: '#FFF', padding: '12px', borderRadius: '10px', marginBottom: '10px', border: '1px solid #E5E5E5' }}>
+                                                                    <div style={{ fontWeight: '700', fontSize: '13px', color: '#333', marginBottom: '4px' }}>{cls?.name}</div>
+                                                                    <div style={{ fontSize: '11px', color: '#666', marginBottom: '8px' }}>{slot.time}</div>
+                                                                    {assignedUsers.length > 0 && (
+                                                                        <div style={{ fontSize: '10px', color: '#999' }}>
+                                                                            {assignedUsers.map(u => u?.name).join(', ')}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Attendance Tab */}
+                        {activeTab === 'attendance' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontSize: '28px', fontWeight: '900', marginBottom: '24px', color: '#1A1A1A' }}>Katılım İşaretleme</h2>
+                                
+                                <div className="premium-card" style={{ padding: '32px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Kullanıcı</label>
+                                            <select value={attendanceUserId} onChange={(e) => setAttendanceUserId(e.target.value)}
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                                <option value="">Tüm Kullanıcılar</option>
+                                                {regularUsers.map(user => (
+                                                    <option key={user.id} value={user.id}>{user.name}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Hafta</label>
+                                            <input type="number" value={attendanceWeek} onChange={(e) => setAttendanceWeek(e.target.value)}
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none' }} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="premium-card" style={{ padding: '32px' }}>
+                                    {attendanceSchedule.length === 0 ? (
+                                        <p style={{ fontSize: '15px', color: '#999', textAlign: 'center', padding: '40px' }}>Filtreye uygun ders bulunmuyor</p>
+                                    ) : (
+                                        attendanceSchedule.map(slot => {
+                                            const cls = classes.find(c => c.id === slot.class_id);
+                                            const assignedUsers = slot.user_ids.map(uid => users.find(u => u.id === uid));
+                                            
+                                            return (
+                                                <div key={slot.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: '#FAFAFA', borderRadius: '12px', marginBottom: '16px', border: '1px solid #F0F0F0' }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontWeight: '700', fontSize: '16px', color: '#333', marginBottom: '6px' }}>{cls?.name}</div>
+                                                        <div style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>Hafta {slot.week_number} - {slot.day} - {slot.time}</div>
+                                                        <div style={{ fontSize: '13px', color: '#999' }}>{assignedUsers.map(u => u?.name).join(', ')}</div>
+                                                    </div>
+                                                    <button onClick={() => toggleAttendance(slot.id)} className="hover-scale"
+                                                        style={{ padding: '12px 24px', background: slot.attended ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)' : 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '10px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        {slot.attended ? <><Check size={18} /> Katıldı</> : 'İşaretle'}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Equipment Tab */}
+                        {activeTab === 'equipment' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                    <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A' }}>Ekipman Yönetimi</h2>
+                                    <button onClick={() => { setEquipmentForm({ id: null, name: '', quantity: '', status: 'active' }); setShowEquipmentModal(true); }} className="hover-scale" style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Plus size={18} /> Yeni Ekipman
+                                    </button>
+                                </div>
+                                
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                                    {equipment.map(eq => (
+                                        <div key={eq.id} className="premium-card hover-lift" style={{ padding: '24px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                                                <Package size={28} color="#D4AF37" />
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ fontWeight: '800', fontSize: '18px', color: '#333' }}>{eq.name}</div>
+                                                    <div style={{ fontSize: '14px', color: '#666', marginTop: '4px' }}>Adet: <strong>{eq.quantity}</strong></div>
+                                                </div>
+                                            </div>
+                                            <div style={{ padding: '6px 12px', background: eq.status === 'active' ? '#D1FAE520' : '#FEE2E220', color: eq.status === 'active' ? '#10B981' : '#EF4444', fontSize: '12px', fontWeight: '700', borderRadius: '6px', display: 'inline-block', marginBottom: '16px' }}>
+                                                {eq.status === 'active' ? 'Aktif' : 'Bakımda'}
+                                            </div>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button onClick={() => { setEquipmentForm(eq); setShowEquipmentModal(true); }} className="hover-scale" style={{ flex: 1, padding: '8px', background: '#FAFAFA', border: '1px solid #E5E5E5', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                    <Edit size={16} color="#D4AF37" /> <span style={{ fontSize: '13px', fontWeight: '700', color: '#666' }}>Düzenle</span>
+                                                </button>
+                                                <button onClick={() => handleDeleteEquipment(eq.id)} className="hover-scale" style={{ padding: '8px', background: '#FEE2E2', border: '1px solid #FCC', borderRadius: '8px', cursor: 'pointer' }}>
+                                                    <Trash size={16} color="#EF4444" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Requests Tab */}
+                        {activeTab === 'requests' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontSize: '28px', fontWeight: '900', marginBottom: '24px', color: '#1A1A1A' }}>Kullanıcı Talepleri</h2>
+                                
+                                <div className="premium-card" style={{ padding: '32px' }}>
+                                    {pendingRequests.length === 0 ? (
+                                        <p style={{ fontSize: '15px', color: '#999', textAlign: 'center', padding: '40px' }}>Bekleyen talep bulunmuyor</p>
+                                    ) : (
+                                        pendingRequests.map(req => {
+                                            const user = users.find(u => u.id === req.user_id);
+                                            const slot = schedule.find(s => s.id === req.schedule_id);
+                                            const cls = classes.find(c => c.id === slot?.class_id);
+                                            
+                                            return (
+                                                <div key={req.id} style={{ padding: '20px', background: '#FFFBF0', borderRadius: '12px', marginBottom: '16px', border: '1px solid #FFE9A3' }}>
+                                                    <div style={{ marginBottom: '16px' }}>
+                                                        <div style={{ fontWeight: '700', fontSize: '16px', color: '#1A1A1A', marginBottom: '6px' }}>{user?.name}</div>
+                                                        <div style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>{cls?.name} - {slot?.day} {slot?.time}</div>
+                                                        <div style={{ fontSize: '13px', color: '#999' }}>Tür: {req.type === 'cancel' ? 'İptal' : 'Erteleme'}</div>
+                                                        {req.note && <div style={{ fontSize: '13px', color: '#666', marginTop: '8px', fontStyle: 'italic' }}>Not: {req.note}</div>}
+                                                    </div>
+                                                    <div style={{ display: 'flex', gap: '12px' }}>
+                                                        <button onClick={() => handleApproveRequest(req.id)} className="hover-scale"
+                                                            style={{ padding: '10px 20px', background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', border: 'none', borderRadius: '8px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>
+                                                            Onayla
+                                                        </button>
+                                                        <button onClick={() => handleRejectRequest(req.id)} className="hover-scale"
+                                                            style={{ padding: '10px 20px', background: 'transparent', border: '2px solid #EF4444', borderRadius: '8px', color: '#EF4444', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>
+                                                            Reddet
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Messages Tab */}
+                        {activeTab === 'messages' && (
+                            <div className="fade-in">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                    <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#1A1A1A' }}>Mesaj Gönder</h2>
+                                    <button onClick={() => setShowMessageModal(true)} className="hover-scale" style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Send size={18} /> Yeni Mesaj
+                                    </button>
+                                </div>
+                                
+                                <div className="premium-card" style={{ padding: '40px', textAlign: 'center' }}>
+                                    <MessageCircle size={64} color="#D4AF37" style={{ margin: '0 auto 24px' }} />
+                                    <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '12px', color: '#1A1A1A' }}>Kullanıcılara Mesaj Gönderin</h3>
+                                    <p style={{ fontSize: '15px', color: '#666', marginBottom: '24px' }}>Kullanıcılara bildirim, hatırlatma veya duyuru gönderin</p>
+                                    <button onClick={() => setShowMessageModal(true)} className="hover-scale" style={{ padding: '14px 32px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                                        <Send size={20} /> Mesaj Oluştur
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* KPI Detail Modal */}
+                    {showKPIDetail && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowKPIDetail(null)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '800px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>
+                                        {showKPIDetail === 'users' && 'Kullanıcı Detayları'}
+                                        {showKPIDetail === 'classes' && 'Ders Detayları'}
+                                        {showKPIDetail === 'equipment' && 'Ekipman Detayları'}
+                                        {showKPIDetail === 'attendance' && 'Katılım Detayları'}
+                                    </h3>
+                                    <button onClick={() => setShowKPIDetail(null)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                {showKPIDetail === 'users' && (
+                                    <div>
+                                        {regularUsers.map(user => (
+                                            <div key={user.id} style={{ padding: '16px', background: '#FAFAFA', borderRadius: '12px', marginBottom: '12px', border: '1px solid #F0F0F0' }}>
+                                                <div style={{ fontWeight: '700', fontSize: '16px', color: '#333', marginBottom: '4px' }}>{user.name}</div>
+                                                <div style={{ fontSize: '14px', color: '#666' }}>{user.email}</div>
+                                                <div style={{ fontSize: '13px', color: '#999', marginTop: '4px' }}>Üye olma: {new Date(user.member_since).toLocaleDateString('tr-TR')}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {showKPIDetail === 'classes' && (
+                                    <div>
+                                        {classes.map(cls => (
+                                            <div key={cls.id} style={{ padding: '20px', background: `linear-gradient(135deg, ${cls.color}15 0%, ${cls.color}08 100%)`, borderRadius: '12px', marginBottom: '12px', border: `2px solid ${cls.color}30` }}>
+                                                <div style={{ fontWeight: '800', fontSize: '18px', color: '#333', marginBottom: '12px' }}>{cls.name}</div>
+                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+                                                    <div>
+                                                        <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px' }}>Süre</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: cls.color }}>{cls.duration} dk</div>
+                                                    </div>
+                                                    <div>
+                                                        <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px' }}>Kalori/Saat</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: cls.color }}>{cls.calories_per_hour} kcal</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {showKPIDetail === 'equipment' && (
+                                    <div>
+                                        {equipment.map(eq => (
+                                            <div key={eq.id} style={{ padding: '16px', background: '#FAFAFA', borderRadius: '12px', marginBottom: '12px', border: '1px solid #F0F0F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <div>
+                                                    <div style={{ fontWeight: '700', fontSize: '16px', color: '#333', marginBottom: '4px' }}>{eq.name}</div>
+                                                    <div style={{ fontSize: '14px', color: '#666' }}>Adet: {eq.quantity}</div>
+                                                </div>
+                                                <div style={{ padding: '6px 12px', background: eq.status === 'active' ? '#D1FAE520' : '#FEE2E220', color: eq.status === 'active' ? '#10B981' : '#EF4444', fontSize: '12px', fontWeight: '700', borderRadius: '6px' }}>
+                                                    {eq.status === 'active' ? 'Aktif' : 'Bakımda'}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {showKPIDetail === 'attendance' && (
+                                    <div>
+                                        <div style={{ padding: '20px', background: '#D1FAE520', borderRadius: '12px', marginBottom: '24px', border: '1px solid #10B981' }}>
+                                            <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Toplam Katılım Oranı</div>
+                                            <div style={{ fontSize: '32px', fontWeight: '900', color: '#10B981' }}>%{attendanceRate}</div>
+                                            <div style={{ fontSize: '13px', color: '#999', marginTop: '4px' }}>{totalAttended} / {totalScheduled} ders</div>
+                                        </div>
+                                        
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                                            <div style={{ padding: '20px', background: '#FAFAFA', borderRadius: '12px', textAlign: 'center' }}>
+                                                <div style={{ fontSize: '12px', color: '#999', marginBottom: '8px' }}>Katılan Dersler</div>
+                                                <div style={{ fontSize: '28px', fontWeight: '900', color: '#10B981' }}>{totalAttended}</div>
+                                            </div>
+                                            <div style={{ padding: '20px', background: '#FAFAFA', borderRadius: '12px', textAlign: 'center' }}>
+                                                <div style={{ fontSize: '12px', color: '#999', marginBottom: '8px' }}>Katılmayan Dersler</div>
+                                                <div style={{ fontSize: '28px', fontWeight: '900', color: '#EF4444' }}>{totalScheduled - totalAttended}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add User Modal */}
+                    {showUserModal && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowUserModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '500px', width: '100%', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>Yeni Kullanıcı Ekle</h3>
+                                    <button onClick={() => setShowUserModal(false)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>İsim</label>
+                                        <input value={userForm.name} onChange={(e) => setUserForm({...userForm, name: e.target.value})} placeholder="Örn: Ayşe Yılmaz"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>E-posta</label>
+                                        <input type="email" value={userForm.email} onChange={(e) => setUserForm({...userForm, email: e.target.value})} placeholder="ornek@email.com"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Şifre</label>
+                                        <input type="password" value={userForm.password} onChange={(e) => setUserForm({...userForm, password: e.target.value})} placeholder="••••••••"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Rol</label>
+                                        <select value={userForm.role} onChange={(e) => setUserForm({...userForm, role: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            <option value="user">Kullanıcı</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
+                                    </div>
+                                    <button onClick={handleAddUser} className="hover-scale" style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: 'pointer' }}>
+                                        Kullanıcı Ekle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add/Edit Class Modal */}
+                    {showClassModal && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowClassModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '500px', width: '100%', maxHeight: '90vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>{classForm.id ? 'Ders Düzenle' : 'Yeni Ders Ekle'}</h3>
+                                    <button onClick={() => setShowClassModal(false)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Ders Adı</label>
+                                        <input value={classForm.name} onChange={(e) => setClassForm({...classForm, name: e.target.value})} placeholder="Örn: Mat Pilates"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Süre (dk)</label>
+                                            <input type="number" value={classForm.duration} onChange={(e) => setClassForm({...classForm, duration: e.target.value})} placeholder="60"
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                        </div>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Kalori/Saat</label>
+                                            <input type="number" value={classForm.calories_per_hour} onChange={(e) => setClassForm({...classForm, calories_per_hour: e.target.value})} placeholder="250"
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Renk</label>
+                                        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                            {['#D4AF37', '#C9A961', '#B8962D', '#8B7355', '#10B981', '#3B82F6', '#EF4444'].map(color => (
+                                                <button key={color} onClick={() => setClassForm({...classForm, color})}
+                                                    style={{ width: '40px', height: '40px', background: color, border: classForm.color === color ? '3px solid #1A1A1A' : '1px solid #E5E5E5', borderRadius: '10px', cursor: 'pointer' }} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+                                            <input type="checkbox" checked={classForm.is_group} onChange={(e) => setClassForm({...classForm, is_group: e.target.checked})}
+                                                style={{ width: '20px', height: '20px', cursor: 'pointer' }} />
+                                            <span style={{ fontSize: '14px', fontWeight: '700', color: '#333' }}>Grup Dersi</span>
+                                        </label>
+                                    </div>
+                                    {classForm.is_group && (
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Max Katılımcı</label>
+                                            <input type="number" value={classForm.max_participants} onChange={(e) => setClassForm({...classForm, max_participants: e.target.value})} placeholder="8"
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                        </div>
+                                    )}
+                                    <button onClick={handleSaveClass} className="hover-scale" style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: 'pointer' }}>
+                                        {classForm.id ? 'Güncelle' : 'Ekle'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add/Edit Equipment Modal */}
+                    {showEquipmentModal && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowEquipmentModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '500px', width: '100%', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>{equipmentForm.id ? 'Ekipman Düzenle' : 'Yeni Ekipman Ekle'}</h3>
+                                    <button onClick={() => setShowEquipmentModal(false)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Ekipman Adı</label>
+                                        <input value={equipmentForm.name} onChange={(e) => setEquipmentForm({...equipmentForm, name: e.target.value})} placeholder="Örn: Foam Roller"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Adet</label>
+                                        <input type="number" value={equipmentForm.quantity} onChange={(e) => setEquipmentForm({...equipmentForm, quantity: e.target.value})} placeholder="10"
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Durum</label>
+                                        <select value={equipmentForm.status} onChange={(e) => setEquipmentForm({...equipmentForm, status: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            <option value="active">Aktif</option>
+                                            <option value="maintenance">Bakımda</option>
+                                        </select>
+                                    </div>
+                                    <button onClick={handleSaveEquipment} className="hover-scale" style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: 'pointer' }}>
+                                        {equipmentForm.id ? 'Güncelle' : 'Ekle'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Message Modal */}
+                    {showMessageModal && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowMessageModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '500px', width: '100%', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>Mesaj Gönder</h3>
+                                    <button onClick={() => setShowMessageModal(false)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Kullanıcı</label>
+                                        <select value={messageForm.user_id} onChange={(e) => setMessageForm({...messageForm, user_id: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            <option value="">Seçiniz...</option>
+                                            {regularUsers.map(user => (
+                                                <option key={user.id} value={user.id}>{user.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Mesaj</label>
+                                        <textarea value={messageForm.message} onChange={(e) => setMessageForm({...messageForm, message: e.target.value})} placeholder="Mesajınızı yazın..."
+                                            style={{ width: '100%', minHeight: '120px', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', resize: 'vertical', outline: 'none', fontFamily: 'Inter, sans-serif' }} />
+                                    </div>
+                                    <button onClick={handleSendMessage} className="hover-scale" style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                        <Send size={18} /> Gönder
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Schedule Modal */}
+                    {showScheduleModal && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowScheduleModal(false)}>
+                            <div onClick={(e) => e.stopPropagation()} className="fade-in" style={{ background: '#FFF', borderRadius: '24px', padding: '40px', maxWidth: '600px', width: '100%', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                                    <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#1A1A1A' }}>Ders Ekle</h3>
+                                    <button onClick={() => setShowScheduleModal(false)} style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Hafta</label>
+                                            <input type="number" value={scheduleForm.week_number} onChange={(e) => setScheduleForm({...scheduleForm, week_number: e.target.value})}
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', outline: 'none' }} />
+                                        </div>
+                                        <div>
+                                            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Gün</label>
+                                            <select value={scheduleForm.day} onChange={(e) => setScheduleForm({...scheduleForm, day: e.target.value})}
+                                                style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                                {DAYS.map(day => <option key={day} value={day}>{day}</option>)}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Saat</label>
+                                        <select value={scheduleForm.time} onChange={(e) => setScheduleForm({...scheduleForm, time: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            {TIME_SLOTS.map(time => <option key={time} value={time}>{time}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Ders</label>
+                                        <select value={scheduleForm.class_id} onChange={(e) => setScheduleForm({...scheduleForm, class_id: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            <option value="">Seçiniz...</option>
+                                            {classes.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '700', color: '#333' }}>Kullanıcı</label>
+                                        <select value={scheduleForm.user_id} onChange={(e) => setScheduleForm({...scheduleForm, user_id: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', border: '2px solid #E5E5E5', borderRadius: '12px', fontSize: '14px', fontWeight: '600', outline: 'none', cursor: 'pointer' }}>
+                                            <option value="">Seçiniz...</option>
+                                            {regularUsers.map(user => <option key={user.id} value={user.id}>{user.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <button onClick={handleAddSchedule} className="hover-scale" style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg, #D4AF37 0%, #C9A961 100%)', border: 'none', borderRadius: '12px', color: '#FFF', fontSize: '16px', fontWeight: '800', cursor: 'pointer' }}>
+                                        Ders Ekle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        
+
+        // Render
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
